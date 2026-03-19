@@ -94,20 +94,27 @@ def findbest(df):
     return sweet_spot
 
 
-def visualize(metrics, sweet_spot):
-    fig, axes = plt.subplots(1, 3, figsize=(20, 7))
+def visualize_top20(metrics, sweet_spot):
+    fig, axes = plt.subplots(1, 1, figsize=(14, 8))
     fig.suptitle('U.S. Real Estate Investment Market Analysis', fontsize=16, fontweight='bold', y=1.01)
 
     # --- Chart 1: Top 20 Markets by Gross Rent Yield ---
     top20 = metrics.head(20).sort_values('RentToPriceRatio')
-    axes[0].barh(top20['RegionName'], top20['RentToPriceRatio'], color='steelblue')
-    axes[0].set_title('Top 20 Markets by Gross Rent Yield', fontweight='bold')
-    axes[0].set_xlabel('Rent-to-Price Ratio (%)')
-    axes[0].xaxis.set_major_formatter(mtick.PercentFormatter())
-    axes[0].tick_params(axis='y', labelsize=8)
+    axes.barh(top20['RegionName'], top20['RentToPriceRatio'], color='steelblue')
+    axes.set_title('Top 20 Markets by Gross Rent Yield', fontweight='bold')
+    axes.set_xlabel('Rent-to-Price Ratio (%)')
+    axes.xaxis.set_major_formatter(mtick.PercentFormatter())
+    axes.tick_params(axis='y', labelsize=8)
+
+    return fig
+
+
+def visualize_sweet_spot(metrics, sweet_spot):
+    fig, axes = plt.subplots(1, 1, figsize=(14, 8))
+    fig.suptitle('U.S. Real Estate Investment Market Analysis', fontsize=16, fontweight='bold', y=1.01)
 
     # --- Chart 2: Sweet Spot — Cash Flow vs. Appreciation ---
-    axes[1].scatter(
+    axes.scatter(
         sweet_spot['PriceAppreciation_1yr'],
         sweet_spot['RentToPriceRatio'],
         c=sweet_spot['HomeValue'],
@@ -118,29 +125,32 @@ def visualize(metrics, sweet_spot):
         s=80
     )
     for _, row in sweet_spot.head(10).iterrows():
-        axes[1].annotate(row['RegionName'], (row['PriceAppreciation_1yr'], row['RentToPriceRatio']),
+        axes.annotate(row['RegionName'], (row['PriceAppreciation_1yr'], row['RentToPriceRatio']),
                          fontsize=6, ha='left', va='bottom')
-    axes[1].set_title('Sweet Spot Markets\n(Top 25% Cash Flow & Appreciation)', fontweight='bold')
-    axes[1].set_xlabel('1-Year Price Appreciation (%)')
-    axes[1].set_ylabel('Rent-to-Price Ratio (%)')
-    axes[1].xaxis.set_major_formatter(mtick.PercentFormatter())
-    axes[1].yaxis.set_major_formatter(mtick.PercentFormatter())
+    axes.set_title('Sweet Spot Markets\n(Top 25% Cash Flow & Appreciation)', fontweight='bold')
+    axes.set_xlabel('1-Year Price Appreciation (%)')
+    axes.set_ylabel('Rent-to-Price Ratio (%)')
+    axes.xaxis.set_major_formatter(mtick.PercentFormatter())
+    axes.yaxis.set_major_formatter(mtick.PercentFormatter())
+
+    return fig
+
+def visualize_cash_on_cash(metrics, sweet_spot):
+    fig, axes = plt.subplots(1, 1, figsize=(14, 8))
+    fig.suptitle('U.S. Real Estate Investment Market Analysis', fontsize=16, fontweight='bold', y=1.01)
 
     # --- Chart 3: Top 15 Markets by Cash-on-Cash Return ---
     top_coc = sweet_spot.sort_values('CashOnCashReturn', ascending=False).head(15).sort_values('CashOnCashReturn')
     colors = ['#d73027' if x < 0 else '#1a9850' for x in top_coc['CashOnCashReturn']]
-    axes[2].barh(top_coc['RegionName'], top_coc['CashOnCashReturn'], color=colors)
-    axes[2].axvline(0, color='black', linewidth=0.8, linestyle='--')
-    axes[2].set_title('Top Sweet Spot Markets\nby Cash-on-Cash Return', fontweight='bold')
-    axes[2].set_xlabel('Cash-on-Cash Return (%)')
-    axes[2].xaxis.set_major_formatter(mtick.PercentFormatter())
-    axes[2].tick_params(axis='y', labelsize=8)
+    axes.barh(top_coc['RegionName'], top_coc['CashOnCashReturn'], color=colors)
+    axes.axvline(0, color='black', linewidth=0.8, linestyle='--')
+    axes.set_title('Top Sweet Spot Markets\nby Cash-on-Cash Return', fontweight='bold')
+    axes.set_xlabel('Cash-on-Cash Return (%)')
+    axes.xaxis.set_major_formatter(mtick.PercentFormatter())
+    axes.tick_params(axis='y', labelsize=8)
 
-    plt.tight_layout()
-    os.makedirs('../output', exist_ok=True)
-    plt.savefig('../output/market_analysis.png', dpi=150, bbox_inches='tight')
-    plt.show()
-    print("Chart saved to ../output/market_analysis.png")
+    return fig
+
 
 
 def get_mortgage_rates():
@@ -162,11 +172,11 @@ if __name__ == "__main__":
 
     sweet_spot = findbest(metrics)
     sweet_spot = findbest(metrics).drop_duplicates(subset='RegionName')
-    print("\n=== TOP 10 MARKETS BY GROSS RENT YIELD ===")
-    print(metrics[['RegionName', 'StateName', 'HomeValue', 'MonthlyRent', 'RentToPriceRatio', 'PriceAppreciation_1yr']].head(10).to_string(index=False))
+    #print("\n=== TOP 10 MARKETS BY GROSS RENT YIELD ===")
+    #print(metrics[['RegionName', 'StateName', 'HomeValue', 'MonthlyRent', 'RentToPriceRatio', 'PriceAppreciation_1yr']].head(10).to_string(index=False))
 
-    print("\n=== SWEET SPOT MARKETS (Top 25% Cash Flow + Appreciation) ===")
-    print(sweet_spot[['RegionName', 'StateName', 'HomeValue', 'MonthlyRent', 'RentToPriceRatio',
-                       'PriceAppreciation_1yr', 'CashOnCashReturn']].to_string(index=False))
+    #print("\n=== SWEET SPOT MARKETS (Top 25% Cash Flow + Appreciation) ===")
+    #print(sweet_spot[['RegionName', 'StateName', 'HomeValue', 'MonthlyRent', 'RentToPriceRatio',
+    #                   'PriceAppreciation_1yr', 'CashOnCashReturn']].to_string(index=False))
 
     visualize(metrics, sweet_spot)
